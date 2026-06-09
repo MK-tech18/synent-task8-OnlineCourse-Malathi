@@ -16,12 +16,13 @@ import CourseDetailPage from './pages/CourseDetailPage';
 import DashboardPage from './pages/DashboardPage';
 import CheckoutPage from './pages/CheckoutPage';
 import LearnPage from './pages/LearnPage';
+import AdminPage from './pages/AdminPage';
 import Navbar from './components/Navbar';
 import HomeRedirect from './components/HomeRedirect';
 import ParticleBackground from './components/ParticleBackground';
 
-const ProtectedRoute = ({ children }) => {
-  const { token, loading } = useAuth();
+const ProtectedRoute = ({ children, roles = [] }) => {
+  const { user, token, loading } = useAuth();
 
   if (loading) {
     return (
@@ -30,6 +31,10 @@ const ProtectedRoute = ({ children }) => {
   }
   if (!token) {
     return <Navigate to="/login" replace state={{ from: 'protected' }} />;
+  }
+
+  if (roles.length > 0 && !roles.includes(user?.role)) {
+    return <Navigate to="/dashboard" replace />;
   }
 
   return children;
@@ -112,6 +117,14 @@ function AppContent() {
           element={
             <ProtectedRoute>
               <LearnPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute roles={['admin']}>
+              <AdminPage />
             </ProtectedRoute>
           }
         />

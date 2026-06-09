@@ -1,12 +1,15 @@
 const express = require('express');
 const courseController = require('../controllers/courseController');
 const { protect, authorize } = require('../middleware/auth');
-const { courseValidationRules, validateRequest } = require('../middleware/validation');
+const {
+  courseValidationRules,
+  validateRequest,
+} = require('../middleware/validation');
 
 const router = express.Router();
 
-// Public routes
-router.get('/', courseController.getAllCourses);
+// Public/Semi-protected routes
+router.get('/', protect, courseController.getAllCourses);
 router.get('/:id', courseController.getCourseById);
 
 // Instructor routes
@@ -19,7 +22,12 @@ router.post(
   courseController.createCourse
 );
 
-router.get('/instructor/my-courses', protect, authorize('instructor'), courseController.getInstructorCourses);
+router.get(
+  '/instructor/my-courses',
+  protect,
+  authorize('instructor'),
+  courseController.getInstructorCourses
+);
 
 router.put(
   '/:id',
@@ -28,7 +36,17 @@ router.put(
   courseController.updateCourse
 );
 
-router.delete('/:id', protect, authorize('instructor'), courseController.deleteCourse);
-router.post('/:id/publish', protect, authorize('instructor'), courseController.publishCourse);
+router.delete(
+  '/:id',
+  protect,
+  authorize('instructor', 'admin'),
+  courseController.deleteCourse
+);
+router.post(
+  '/:id/publish',
+  protect,
+  authorize('instructor', 'admin'),
+  courseController.publishCourse
+);
 
 module.exports = router;

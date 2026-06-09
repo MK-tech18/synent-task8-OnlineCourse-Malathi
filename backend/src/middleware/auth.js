@@ -9,6 +9,10 @@ exports.protect = async (req, res, next) => {
   }
 
   if (!token) {
+    // For GET /courses, we allow unauthenticated access but need to check role later
+    if (req.method === 'GET' && req.baseUrl === '/api/courses') {
+      return next();
+    }
     return res.status(401).json({ success: false, message: 'Not authorized to access this route' });
   }
 

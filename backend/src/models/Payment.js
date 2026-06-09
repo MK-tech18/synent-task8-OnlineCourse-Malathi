@@ -38,7 +38,7 @@ const paymentSchema = new mongoose.Schema(
     },
     paymentMethod: {
       type: String,
-      enum: ['razorpay', 'credit_card', 'debit_card', 'wallet'],
+      enum: ['razorpay', 'credit_card', 'debit_card', 'wallet', 'card', 'upi', 'netbanking'],
       default: 'razorpay',
     },
     razorpayOrderId: {

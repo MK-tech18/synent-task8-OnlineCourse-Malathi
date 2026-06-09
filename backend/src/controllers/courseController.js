@@ -21,10 +21,19 @@ exports.createCourse = asyncHandler(async (req, res) => {
 
 exports.getAllCourses = async (req, res, next) => {
   try {
-    const { category, level, minPrice, maxPrice, search, page = 1, limit = 10 } = req.query;
+    const {
+      category,
+      level,
+      minPrice,
+      maxPrice,
+      search,
+      page = 1,
+      limit = 10,
+    } = req.query;
+    const isAdmin = req.user?.role === 'admin';
 
     const result = await courseService.getAllCourses(
-      { category, level, minPrice, maxPrice, search },
+      { category, level, minPrice, maxPrice, search, isAdmin },
       { page: parseInt(page), limit: parseInt(limit) }
     );
 
@@ -91,14 +100,20 @@ exports.updateCourse = async (req, res, next) => {
     }
 
     // Check authorization
-    if (course.instructor.toString() !== req.user.id) {
+    if (
+      course.instructor.toString() !== req.user.id &&
+      req.user.role !== 'admin'
+    ) {
       return res.status(403).json({
         success: false,
         message: 'Not authorized to update this course',
       });
     }
 
-    const updatedCourse = await courseService.updateCourse(req.params.id, req.body);
+    const updatedCourse = await courseService.updateCourse(
+      req.params.id,
+      req.body
+    );
 
     res.status(200).json({
       success: true,
@@ -124,7 +139,10 @@ exports.deleteCourse = async (req, res, next) => {
       });
     }
 
-    if (course.instructor.toString() !== req.user.id) {
+    if (
+      course.instructor.toString() !== req.user.id &&
+      req.user.role !== 'admin'
+    ) {
       return res.status(403).json({
         success: false,
         message: 'Not authorized to delete this course',
@@ -156,7 +174,10 @@ exports.publishCourse = async (req, res, next) => {
       });
     }
 
-    if (course.instructor.toString() !== req.user.id) {
+    if (
+      course.instructor.toString() !== req.user.id &&
+      req.user.role !== 'admin'
+    ) {
       return res.status(403).json({
         success: false,
         message: 'Not authorized to publish this course',

@@ -26,4 +26,8 @@ router.get('/profile', protect, authController.getProfile);
 router.put('/profile', protect, authController.updateProfile);
 router.post('/logout', protect, authController.logout);
 
+// Admin routes
+router.get('/users', protect, authorize('admin'), authController.getAllUsers);
+router.delete('/users/:id', protect, authorize('admin'), authController.deleteUser);
+
 module.exports = router;

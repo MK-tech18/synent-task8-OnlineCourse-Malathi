@@ -148,3 +148,32 @@ exports.logout = (req, res) => {
     message: 'Logged out successfully',
   });
 };
+
+exports.getAllUsers = asyncHandler(async (req, res) => {
+  const users = await User.find({}).sort({ createdAt: -1 });
+
+  res.status(200).json({
+    success: true,
+    users,
+  });
+});
+
+exports.deleteUser = asyncHandler(async (req, res) => {
+  const user = await User.findById(req.params.id);
+
+  if (!user) {
+    return res.status(404).json({ success: false, message: 'User not found' });
+  }
+
+  // Prevent admin from deleting themselves
+  if (user._id.toString() === req.user.id) {
+    return res.status(400).json({ success: false, message: 'Cannot delete your own admin account' });
+  }
+
+  await user.deleteOne();
+
+  res.status(200).json({
+    success: true,
+    message: 'User deleted successfully',
+  });
+});

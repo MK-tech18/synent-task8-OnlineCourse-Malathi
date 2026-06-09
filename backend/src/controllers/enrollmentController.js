@@ -218,3 +218,15 @@ exports.cancelEnrollment = async (req, res, next) => {
     });
   }
 };
+
+exports.getAllEnrollments = asyncHandler(async (req, res) => {
+  const enrollments = await Enrollment.find({})
+    .populate('course', 'title price')
+    .populate('student', 'firstName lastName email')
+    .sort({ createdAt: -1 });
+
+  res.status(200).json({
+    success: true,
+    enrollments,
+  });
+});

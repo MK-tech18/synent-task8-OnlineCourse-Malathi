@@ -18,12 +18,15 @@ exports.updateCourse = async (courseId, updateData) => {
 exports.getCourseById = async (courseId) => {
   return await Course.findById(courseId)
     .populate('instructor', 'firstName lastName profileImage specialization')
-    .populate('sections')
+    .populate({
+      path: 'sections',
+      populate: { path: 'lessons' }
+    })
     .populate('reviews');
 };
 
 exports.getAllCourses = async (filters = {}, pagination = {}) => {
-  const { category, level, minPrice, maxPrice, search } = filters;
+  const { category, level, minPrice, maxPrice, search, isAdmin = false } = filters;
   const { page = 1, limit = 10 } = pagination;
 
   let query = {};
@@ -42,7 +45,9 @@ exports.getAllCourses = async (filters = {}, pagination = {}) => {
     ];
   }
 
-  query.isPublished = true;
+  if (!isAdmin) {
+    query.isPublished = true;
+  }
 
   const skip = (page - 1) * limit;
 
